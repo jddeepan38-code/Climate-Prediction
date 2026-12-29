@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c1a1f">
+  <meta name="description" content="Explore live weather, historical climate normals, and multi-model climate projections for locations worldwide.">
+  <title>{% block title %}ClimaMatrix | Climate intelligence{% endblock %}</title>
+  <link rel="preconnect" href="https://api.open-meteo.com">
+  <link rel="preconnect" href="https://geocoding-api.open-meteo.com">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=static_version('style.css')) }}">
+</head>
+<body>
+  <header class="topbar">
+    <nav class="nav-wrap" aria-label="Main navigation">
+      <a class="brand" href="{{ url_for('home') }}" aria-label="ClimaMatrix home">
+        <span class="brand-mark" aria-hidden="true"><i></i></span>
+        <span>CLIMATRIX<small>CLIMATE INTELLIGENCE</small></span>
+      </a>
+      <div class="nav-links">
+        <a href="#overview">Overview</a>
+        <a href="{% if initial_place %}#forecast{% else %}#search-form{% endif %}" {% if not initial_place %}data-requires-place="Weather"{% endif %}>Weather</a>
+        <a href="{% if initial_place %}#climate{% else %}#search-form{% endif %}" {% if not initial_place %}data-requires-place="Climate outlook"{% endif %}>Climate outlook</a>
+        <a href="{% if initial_place %}#air-quality{% else %}#search-form{% endif %}" {% if not initial_place %}data-requires-place="Air quality"{% endif %}>Air quality</a>
+      </div>
+      <div class="topbar-tools">
+        <span class="live-status"><i></i> LIVE DATA ON DEMAND</span>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false" aria-label="Switch color theme">
+          <span class="theme-toggle-icon" aria-hidden="true">◐</span>
+          <span id="theme-toggle-label">Dark</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="dashboard-shell">
+    {% block body %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div><strong>CLIMATRIX</strong><span>Weather today. Climate context for tomorrow.</span></div>
+    <div class="attribution">
+      Weather and climate data by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>
+      · Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>
+    </div>
+    <span class="footer-note">Projections are model scenarios, not exact forecasts or official warnings.</span>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+  <script src="{{ url_for('static', filename='app.js', v=static_version('app.js')) }}" defer></script>
+</body>
+</html>

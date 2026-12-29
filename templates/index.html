@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+{% block title %}{% if initial_place %}ClimaMatrix | {{ initial_place.name }} climate report{% else %}ClimaMatrix | Global weather & climate{% endif %}{% endblock %}
+{% block body %}
+{% if initial_place %}
+<header class="detail-page-heading" id="overview">
+  <a class="back-link" href="{{ url_for('home') }}"><span aria-hidden="true">←</span> Back to place search</a>
+  <div><span class="section-kicker">LOCATION REPORT / CLIMATE INTELLIGENCE</span><h1>Weather & climate report</h1><p>Current conditions, forecast, historical context, climate projection and air quality for your selected place.</p></div>
+  <span class="detail-report-tag"><i></i> SELECTED PLACE</span>
+  <p id="initial-place-error" class="inline-status" role="status" aria-live="polite"></p>
+</header>
+{% else %}
+<section class="page-intro" id="overview">
+  <div>
+    <div class="eyebrow"><span class="eyebrow-mark"></span> GLOBAL CLIMATE INTELLIGENCE / FIELD CONSOLE</div>
+    <h1>See today's weather.<br><span>Understand the bigger picture.</span></h1>
+    <p>Explore live conditions, a seven-day forecast, climate normals and long-range model projections for places around the world.</p>
+  </div>
+  <div class="intro-side">
+    <span class="intro-orbit" aria-hidden="true"><i></i><b></b></span>
+    <div><span class="eyebrow">DATA MODE</span><strong>OBSERVE <i>→</i> CONTEXTUALIZE</strong><small>Forecasts · reanalysis · climate models</small></div>
+  </div>
+</section>
+
+<section class="search-panel" id="search" aria-labelledby="search-heading">
+  <div class="search-heading">
+    <div><span class="section-kicker">LOCATION / 01</span><h2 id="search-heading">Where should we look?</h2></div>
+    <span class="search-coverage"><i></i> GLOBAL PLACE SEARCH</span>
+  </div>
+  <form id="search-form" class="place-search" autocomplete="off">
+    <label class="sr-only" for="place-query">Search city, district, state, country or postal code</label>
+    <span class="search-icon" aria-hidden="true">⌕</span>
+    <input id="place-query" name="q" type="search" minlength="2" maxlength="80"
+           placeholder="Search a city, district, state or country..." required>
+    <button id="search-button" class="button button-primary" type="submit"><span>Search places</span><span aria-hidden="true">↗</span></button>
+  </form>
+  <div class="search-meta"><span>Choose a result to open its report. Check district and country when names repeat.</span><button type="button" id="try-madurai" class="text-button">Try Madurai, Tamil Nadu <span aria-hidden="true">→</span></button></div>
+  <div id="search-status" class="inline-status" role="status" aria-live="polite">{{ initial_error or "" }}</div>
+  <div id="search-results" class="search-results" role="list" aria-label="Matching places"></div>
+</section>
+
+<section id="empty-state" class="empty-state" aria-live="polite">
+  <div class="empty-art" aria-hidden="true"><span class="empty-globe"></span><i></i><b></b></div>
+  <div class="empty-copy"><span class="section-kicker">YOUR CLIMATE WORKSPACE</span><h2>Start with a place.</h2><p>Search above to load real weather and climate data. Try Madurai to see the first milestone in action.</p></div>
+  <div class="empty-stats"><div><strong>7 days</strong><span>weather outlook</span></div><div><strong>30 years</strong><span>historical baseline</span></div><div><strong>3 models</strong><span>future range</span></div></div>
+</section>
+{% endif %}
+
+<section id="weather-dashboard" class="weather-dashboard" {% if not initial_place %}hidden{% else %}aria-busy="true"{% endif %}>
+  <header class="selected-location">
+    <div>
+      <div class="eyebrow"><span class="live-dot"></span> SELECTED LOCATION / <span id="selected-country-code">GLOBAL</span></div>
+      <h2 id="selected-place-name">—</h2>
+      <p id="selected-place-detail">—</p>
+    </div>
+    <div class="location-coordinates"><span>COORDINATES</span><strong id="selected-coordinates">—</strong><small id="selected-timezone">—</small></div>
+  </header>
+
+  <section id="forecast" class="forecast-section" aria-labelledby="forecast-heading">
+    <div class="section-heading">
+      <div><span class="section-kicker">WEATHER / 02</span><h2 id="forecast-heading">Your weather at a glance</h2><p>Current conditions and the week ahead, together in one view.</p></div>
+      <span class="period-chip">LIVE + 7-DAY OUTLOOK</span>
+    </div>
+    <div class="weather-board" aria-label="Weather forecast dashboard">
+      <div class="weather-board-top">
+        <article class="board-current">
+          <div class="board-location"><span id="board-date">LOCAL WEATHER</span><strong id="board-place-name">Selected location</strong></div>
+          <div class="board-current-main">
+            <span id="weather-symbol" class="board-weather-symbol" aria-hidden="true">◌</span>
+            <div class="board-temperature"><div><span id="current-temperature">—</span><span class="board-degree">°</span></div><p id="current-condition">Loading conditions…</p></div>
+          </div>
+          <div class="board-current-meta">
+            <span>Feels like <strong id="feels-like">—</strong></span>
+            <span>H / L <strong id="today-high-low">—</strong></span>
+            <span id="current-local-time">Waiting for forecast</span>
+          </div>
+        </article>
+
+        <article class="board-hourly-panel">
+          <div class="board-panel-heading"><div><span class="board-kicker">UP NEXT</span><h3>Hourly forecast</h3></div><span>Temperature · rain chance</span></div>
+          <div id="hourly-forecast" class="hourly-forecast" aria-live="polite"><p class="loading-line">Hourly forecast will appear after choosing a location.</p></div>
+        </article>
+      </div>
+
+      <div class="board-days" aria-label="Today and tomorrow forecast">
+        <article class="board-day-card">
+          <span class="board-kicker">TODAY</span><span id="today-icon" class="board-day-icon" aria-hidden="true">◌</span>
+          <strong id="today-temperature">—</strong><span id="today-rain">Rain —</span>
+        </article>
+        <article class="board-day-card">
+          <span class="board-kicker">TOMORROW</span><span id="tomorrow-icon" class="board-day-icon" aria-hidden="true">◌</span>
+          <strong id="tomorrow-temperature">—</strong><span id="tomorrow-rain">Rain —</span>
+        </article>
+      </div>
+
+      <div class="board-dayparts-panel">
+        <div class="board-panel-heading"><div><span class="board-kicker">TODAY</span><h3>By time of day</h3></div><span>Forecast conditions</span></div>
+        <div id="daypart-forecast" class="board-dayparts" aria-live="polite"><p class="loading-line">Parts of the day will appear after choosing a location.</p></div>
+      </div>
+
+      <div class="board-week-panel">
+        <div class="board-panel-heading"><div><span class="board-kicker">7-DAY OUTLOOK</span><h3>Plan the week</h3></div><span>High / low · precipitation</span></div>
+        <div id="daily-forecast" class="daily-forecast" aria-live="polite"><p class="loading-line">Seven-day outlook will appear here.</p></div>
+      </div>
+      <p id="forecast-error" class="section-error" role="status" hidden></p>
+      <div class="board-source"><span>Source: Open-Meteo Forecast API</span><span id="forecast-updated">—</span></div>
+    </div>
+  </section>
+
+  <section class="weather-grid" aria-label="Weather details and map">
+    <article class="current-card data-card">
+      <div class="card-topline"><span class="section-kicker">WEATHER DETAILS</span><span id="detail-local-time" class="data-time">Current conditions</span></div>
+      <div class="current-metrics">
+        <div class="weather-metric"><span class="metric-icon">◌</span><div><span>Humidity</span><strong id="current-humidity">—</strong></div></div>
+        <div class="weather-metric"><span class="metric-icon">↗</span><div><span>Wind</span><strong id="current-wind">—</strong></div></div>
+        <div class="weather-metric"><span class="metric-icon">◍</span><div><span>Pressure</span><strong id="current-pressure">—</strong></div></div>
+        <div class="weather-metric"><span class="metric-icon">☁</span><div><span>Cloud cover</span><strong id="current-clouds">—</strong></div></div>
+        <div class="weather-metric"><span class="metric-icon">◉</span><div><span>Dew point</span><strong id="current-dew-point">—</strong></div></div>
+        <div class="weather-metric"><span class="metric-icon">☀</span><div><span>UV max today</span><strong id="current-uv">—</strong></div></div>
+      </div>
+      <div class="sun-times"><span>Sunrise <strong id="sunrise">—</strong></span><span>Sunset <strong id="sunset">—</strong></span><span>Visibility <strong id="current-visibility">—</strong></span></div>
+      <p class="details-note">Includes humidity, wind, pressure, cloud cover, dew point, UV, daylight and visibility.</p>
+    </article>
+
+    <article class="map-card data-card">
+      <div class="map-header"><div><span class="section-kicker">LOCATION CONTEXT</span><h3>Explore on map</h3></div><span class="map-tag">OPEN MAP</span></div>
+      <div id="location-map" class="location-map" role="application" aria-label="Interactive map showing the selected place"></div>
+      <div class="map-caption"><span class="map-pin" aria-hidden="true">⌖</span><div><strong id="map-place-name">Selected coordinates</strong><span id="map-place-coordinates">—</span></div><a id="map-link" href="#" target="_blank" rel="noopener noreferrer" aria-label="Open location in OpenStreetMap">↗</a></div>
+      <p class="map-credit">Map tiles © OpenStreetMap contributors</p>
+    </article>
+  </section>
+
+  <section id="climate" class="climate-section" aria-labelledby="climate-heading">
+    <div class="section-heading">
+      <div><span class="section-kicker">CLIMATE INTELLIGENCE / 03</span><h2 id="climate-heading">Weather is not climate.</h2><p>Compare a 30-year historical baseline with a multi-model future outlook.</p></div>
+      <span class="period-chip">HISTORICAL + PROJECTION</span>
+    </div>
+    <div class="climate-grid">
+      <article class="data-card chart-card">
+        <div class="chart-heading"><div><span class="section-kicker">HISTORICAL CLIMATE NORMALS</span><h3>Monthly temperature & rainfall</h3><p>30-year average · 1991–2020 · historical reanalysis</p></div><span class="chart-badge" id="history-period">1991–2020</span></div>
+        <div class="chart-legend"><span><i class="legend-temp"></i>Avg. temperature (°C)</span><span><i class="legend-rain"></i>Avg. monthly rain (mm)</span></div>
+        <div class="chart-wrap"><svg id="history-chart" viewBox="0 0 780 275" role="img" aria-label="Monthly historical average temperature and precipitation chart"></svg></div>
+        <div class="climate-summary">
+          <div><span>Baseline annual mean</span><strong id="history-annual-temp">—</strong></div>
+          <div><span>Annual precipitation</span><strong id="history-annual-rain">—</strong></div>
+          <div><span>Years represented</span><strong id="history-years">—</strong></div>
+        </div>
+        <div class="source-line"><span id="history-source">Source: Open-Meteo Historical Weather API · reanalysis</span><span id="history-updated">—</span></div>
+        <p id="history-error" class="section-error" role="status" hidden></p>
+      </article>
+
+      <article class="data-card chart-card projection-card">
+        <div class="chart-heading"><div><span class="section-kicker">FUTURE CLIMATE PROJECTION</span><h3>Temperature model range</h3><p>Annual mean temperature · 2031–2050</p></div><span id="projection-model-count" class="chart-badge projection-badge">3 MODELS</span></div>
+        <div id="warming-summary" class="warming-summary"><span class="warming-icon" aria-hidden="true">↗</span><div><strong id="warming-anomaly">—</strong><span>Projected period mean minus the historical baseline</span></div></div>
+        <div class="chart-legend"><span><i class="legend-projection"></i>Multi-model mean (°C)</span><span><i class="legend-range"></i>Range across models</span></div>
+        <div class="chart-wrap projection-chart-wrap"><svg id="projection-chart" viewBox="0 0 780 275" role="img" aria-label="Annual climate projection with a range across climate models"></svg></div>
+        <div class="projection-foot"><span id="projection-models">Models: waiting for data</span><span id="projection-rain">Annual rainfall range: —</span></div>
+        <div class="source-line"><span>Source: Open-Meteo Climate API · CMIP6</span><span id="projection-updated">—</span></div>
+        <p id="projection-error" class="section-error" role="status" hidden></p>
+        <p class="projection-caveat">The provider's high-resolution models approximate an RCP 8.5 pathway as closely as possible. This is a long-term scenario, not a daily forecast, formal confidence interval, guarantee, or official warning.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="air-quality" class="air-section" aria-labelledby="air-heading">
+    <div class="section-heading">
+      <div><span class="section-kicker">ENVIRONMENT / 04</span><h2 id="air-heading">Air quality snapshot</h2><p>Provider model estimates for the selected coordinates—not a local monitoring station reading.</p></div>
+      <span class="period-chip">CURRENT ESTIMATES</span>
+    </div>
+    <article class="data-card air-card">
+      <div class="aqi-panel"><span class="section-kicker">US AIR QUALITY INDEX</span><strong id="us-aqi">—</strong><span id="aqi-label">Index unavailable</span></div>
+      <div class="pollutant-grid">
+        <div class="pollutant"><span>European AQI</span><strong id="eu-aqi">—</strong></div>
+        <div class="pollutant"><span>PM2.5</span><strong id="pm25">—</strong></div>
+        <div class="pollutant"><span>PM10</span><strong id="pm10">—</strong></div>
+        <div class="pollutant"><span>Ozone</span><strong id="ozone">—</strong></div>
+        <div class="pollutant"><span>Nitrogen dioxide</span><strong id="no2">—</strong></div>
+        <div class="pollutant"><span>Sulphur dioxide</span><strong id="so2">—</strong></div>
+      </div>
+      <div class="source-line"><span>Source: Open-Meteo Air Quality API</span><span id="air-updated">—</span></div>
+      <p id="air-error" class="section-error" role="status" hidden></p>
+    </article>
+  </section>
+
+  <section class="safety-note" aria-label="Data limitations and warnings">
+    <span class="safety-symbol" aria-hidden="true">i</span>
+    <p><strong>How to use this dashboard:</strong> Forecasts are model estimates and may change. Historical values are reanalysis, not guaranteed station observations. Future outlooks show model spread and uncertainty; they do not predict exact daily weather. No official severe-weather alert feed is connected yet. For India, consult <a href="https://mausam.imd.gov.in/" target="_blank" rel="noopener noreferrer">India Meteorological Department (IMD)</a> for official warnings.</p>
+  </section>
+</section>
+{% if initial_place %}
+<script id="initial-place-data" type="application/json">{{ initial_place|tojson }}</script>
+{% endif %}
+{% endblock %}
