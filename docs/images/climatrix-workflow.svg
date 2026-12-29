@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 780" role="img" aria-labelledby="title description">
+  <title id="title">ClimaMatrix application workflow</title>
+  <desc id="description">The browser searches for a place through Flask and Open-Meteo geocoding, opens a shareable location report, requests four data sections in parallel, and renders the results. The weather service uses a SQLite cache for provider responses.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#3a9d82"/>
+    </marker>
+    <style>
+      .bg { fill: #0c1a1f; }
+      .box { fill: #14282e; stroke: #31545a; stroke-width: 2; rx: 16; }
+      .accent { fill: #173b39; stroke: #3a9d82; }
+      .provider { fill: #1e2c37; stroke: #6284a0; }
+      .title { fill: #edf5f2; font: 700 23px sans-serif; }
+      .subtitle { fill: #99b0ad; font: 500 15px sans-serif; }
+      .label { fill: #edf5f2; font: 700 17px sans-serif; }
+      .small { fill: #b2c5c1; font: 14px sans-serif; }
+      .tag { fill: #74d0ae; font: 700 12px sans-serif; letter-spacing: 1.2px; }
+      .line { fill: none; stroke: #3a9d82; stroke-width: 3; marker-end: url(#arrow); }
+      .dashed { fill: none; stroke: #6b9d94; stroke-width: 2; stroke-dasharray: 7 7; marker-end: url(#arrow); }
+    </style>
+  </defs>
+  <rect class="bg" width="1200" height="780" rx="24"/>
+  <text class="tag" x="52" y="52">CLIMATRIX / DATA FLOW</text>
+  <text class="title" x="52" y="88">From place search to climate report</text>
+
+  <rect class="box" x="52" y="130" width="320" height="116"/>
+  <text class="tag" x="76" y="161">1 / SEARCH</text>
+  <text class="label" x="76" y="192">Browser interface</text>
+  <text class="small" x="76" y="219">Enter a city, region, or country</text>
+
+  <rect class="box accent" x="440" y="130" width="320" height="116"/>
+  <text class="tag" x="464" y="161">2 / MATCH</text>
+  <text class="label" x="464" y="192">Flask + geocoding service</text>
+  <text class="small" x="464" y="219">Validate query and find coordinates</text>
+
+  <rect class="box provider" x="828" y="130" width="320" height="116"/>
+  <text class="tag" x="852" y="161">OPEN-METEO</text>
+  <text class="label" x="852" y="192">Geocoding API</text>
+  <text class="small" x="852" y="219">Returns place matches</text>
+
+  <path class="line" d="M372 188h56"/>
+  <path class="line" d="M760 188h56"/>
+  <path class="dashed" d="M828 225 C790 278 740 278 720 245"/>
+
+  <rect class="box" x="52" y="302" width="1096" height="91"/>
+  <text class="tag" x="76" y="333">3 / SELECT A MATCH</text>
+  <text class="label" x="76" y="364">Open a shareable /location URL with the selected place, timezone, and validated coordinates</text>
+  <path class="line" d="M600 246v48"/>
+
+  <rect class="box accent" x="52" y="438" width="320" height="208"/>
+  <text class="tag" x="76" y="469">4 / LOAD IN PARALLEL</text>
+  <text class="label" x="76" y="503">Flask JSON routes</text>
+  <text class="small" x="76" y="535">/api/forecast</text>
+  <text class="small" x="76" y="560">/api/climate/history</text>
+  <text class="small" x="76" y="585">/api/climate/projection</text>
+  <text class="small" x="76" y="610">/api/air-quality</text>
+
+  <rect class="box" x="440" y="438" width="320" height="208"/>
+  <text class="tag" x="464" y="469">5 / FETCH OR REUSE</text>
+  <text class="label" x="464" y="503">Weather service + SQLite</text>
+  <text class="small" x="464" y="535">Reuse fresh cached responses</text>
+  <text class="small" x="464" y="560">Request missing or expired data</text>
+  <text class="small" x="464" y="585">Aggregate historical and model data</text>
+  <text class="small" x="464" y="610">Return JSON with source and timestamp</text>
+
+  <rect class="box provider" x="828" y="438" width="320" height="208"/>
+  <text class="tag" x="852" y="469">DATA PROVIDERS</text>
+  <text class="label" x="852" y="503">Open-Meteo APIs</text>
+  <text class="small" x="852" y="535">Forecast · Archive · Climate</text>
+  <text class="small" x="852" y="560">Air Quality</text>
+  <text class="small" x="852" y="594">OpenStreetMap supplies map tiles</text>
+  <text class="small" x="852" y="619">when the location map is displayed</text>
+
+  <path class="line" d="M600 393v38"/>
+  <path class="line" d="M372 542h56"/>
+  <path class="line" d="M760 542h56"/>
+  <path class="dashed" d="M828 610 C790 680 750 680 720 646"/>
+
+  <rect class="box accent" x="52" y="682" width="1096" height="62"/>
+  <text class="tag" x="76" y="707">6 / RENDER REPORT</text>
+  <text class="small" x="260" y="720">Forecast cards · climate charts · air-quality metrics · interactive map · section-specific errors</text>
+  <path class="line" d="M600 646v29"/>
+</svg>

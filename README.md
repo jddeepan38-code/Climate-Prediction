@@ -2,6 +2,54 @@
 
 ClimaMatrix is a local Flask dashboard for exploring weather and climate information by place. Search worldwide, choose the correct geographic match, and view current conditions, a seven-day forecast, historical climate normals, climate-model projections, air-quality estimates, and a map.
 
+[View the GitHub repository](https://github.com/jddeepan38-code/Climate-Prediction)
+
+## How ClimaMatrix works
+
+Search for a place, select the correct location, and ClimaMatrix loads its report. Forecast, historical climate, future projection, and air-quality requests run independently so one provider error does not hide the other sections.
+
+![ClimaMatrix application workflow](docs/images/climatrix-workflow.svg)
+
+1. Search a city or region. Flask validates the query and asks the Open-Meteo Geocoding API for matching places.
+2. Choose a result to open a shareable `/location` URL containing the selected place and coordinates.
+3. The browser requests forecast, historical climate, climate projection, and air-quality data from separate Flask API routes.
+4. The weather service checks the SQLite cache before calling Open-Meteo, then normalizes data where needed.
+5. The dashboard displays the results in forecast cards, climate charts, air-quality metrics, and an OpenStreetMap view. Each section reports its own loading or error state.
+
+## Technology and project structure
+
+- **Backend:** Python, Flask, Requests, and Pandas for API access and climate-data aggregation.
+- **Frontend:** HTML templates, vanilla JavaScript, CSS, SVG charts, and Leaflet maps.
+- **Storage:** SQLite response cache; searches are not stored as a history.
+- **Data providers:** Open-Meteo APIs for geocoding, forecast, historical weather, climate projections, and air quality; OpenStreetMap for map tiles.
+
+```text
+.
+├── app.py                  # Flask pages and JSON API routes
+├── services/
+│   ├── cache.py            # SQLite response cache
+│   └── weather.py          # Provider requests and data processing
+├── static/
+│   ├── app.js              # Search, dashboard rendering, charts, and map
+│   └── style.css           # Responsive layout and themes
+├── templates/
+│   ├── base.html           # Shared page layout
+│   └── index.html          # Search and location report dashboard
+├── tests/                  # Unit tests
+└── docs/images/            # README diagrams and project images
+```
+
+### API routes
+
+| Route | Purpose |
+| --- | --- |
+| `/api/search?q=<place>` | Find matching places and coordinates |
+| `/location?lat=<lat>&lon=<lon>` | Open a shareable report for a selected location |
+| `/api/forecast?lat=<lat>&lon=<lon>` | Current conditions and seven-day forecast |
+| `/api/climate/history?lat=<lat>&lon=<lon>` | Historical climate normals for 1991–2020 |
+| `/api/climate/projection?lat=<lat>&lon=<lon>` | Climate model outlook for 2031–2050 |
+| `/api/air-quality?lat=<lat>&lon=<lon>` | Current modeled air-quality values |
+
 ## Run locally
 
 Requires Python 3.10 or newer.
@@ -24,7 +72,7 @@ python app.py
 
 Open **http://127.0.0.1:5000** and search for a place. Choose a result to open its dedicated climate report page; use **Back to place search** to choose another location. Use **Try Madurai, Tamil Nadu** to find the recommended first milestone. An internet connection is required for live API requests and map tiles.
 
-The app defaults to loopback HTTP so it works in VS Code's embedded browser without certificate warnings. For trusted local HTTPS, create a browser-trusted certificate with `mkcert`, set both `NUMCHECK_TLS_CERT` and `NUMCHECK_TLS_KEY` before starting the app, and configure Flask to use that TLS context if HTTPS is needed. Do not expose Flask's development server publicly.
+The app defaults to loopback HTTP so it works in VS Code's embedded browser without certificate warnings. The server listens on `127.0.0.1:5000` by default; set `HOST` or `PORT` to override the bind address or port. For trusted local HTTPS, create a browser-trusted certificate with `mkcert` and set both `NUMCHECK_TLS_CERT` and `NUMCHECK_TLS_KEY` to its certificate and key paths. Do not expose Flask's built-in development server publicly.
 
 Set `CLIMATRIX_CACHE_DB` to choose where the local SQLite response cache is stored. The default is `climatrix-cache.sqlite3` in this folder. Search terms and coordinates are sent to Open-Meteo services to retrieve data; the application does not store a search history.
 
